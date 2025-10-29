@@ -1,0 +1,87 @@
+
+Spring Boot Application Deployment:
+
+
+Launch instance → AMI Ubuntu → Instance type as t2.medium → Security group: allow all soft.
+
+Set number of servers as 2 (one for application, one for database).
+
+Give names for EC2s as "application" and "database".
+
+Connect to instances with given public IPs.
+
+One EC2 will serve as application, the other as database.
+
+Sudo su → apt update -y
+
+For Application Server:
+
+Java → Install Java 17
+
+wget https://dlcdn.apache.org/maven/maven-3/3.9.11/binaries/apache-maven-3.9.11-bin.tar.gz  // maven download
+
+tar -zxvf https://dlcdn.apache.org/maven/maven-3/3.9.11/binaries/apache-maven-3.9.11-bin.tar.gz
+
+rm -rf <red color file> → ls
+
+mv <extracted blue maven file> maven
+
+vi .bashrc → Scroll down, and paste this 
+export PATH=/root/maven/bin:$PATH
+
+source .bashrc → ls → mvn --version
+
+git clone <url of the spring project> → ls
+
+cd <project name>
+
+cd src/ → ls → cd main → ls
+
+cd resources → ls
+
+vi application.properties → Insert mode
+
+2nd line (spring database): remove the localhost database of EC2, instead copy public IP & paste.
+
+Save and exit.
+
+
+
+Database Server:
+
+
+On DB Server: sudo apt install mysql-server -y
+
+mysql --version
+
+sudo mysql  (to enter into MySQL for config)
+
+//Paste config
+
+ ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY '1234';
+CREATE USER IF NOT EXISTS 'root'@'%' IDENTIFIED BY '1234';
+GRANT ALL PRIVILEGES ON *.* TO 'root'@'%' WITH GRANT OPTION;
+FLUSH PRIVILEGES;
+EXIT;
+
+//To allow remote connection
+sudo nano /etc/mysql/mysql.conf.d/mysqld.cnf //in the last 
+
+Bind address: changeto  0.0.0.0
+
+sudo systemctl restart MySQL
+
+
+Back to Application Server
+
+cd .. → cd .. -> cd .. (repeat as needed) → ls
+
+mvn clean package (it creates new target package)
+
+ls → cd target → ls
+
+java -jar <red link of application jar file> (only .jar files)  //to run the springboot application
+
+Final Step
+Copy application server's public IPv4 and paste into browser:8081
+
